@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://slt-ux.github.io/Oak-Grammar-School/sitemap.xml
