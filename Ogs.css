@@ -262,6 +262,13 @@ footer { padding: 60px max(42px, calc((100vw - 1296px) / 2)) 24px; color: #e5ecf
 .form-success { margin: 24px 0 0; padding: 16px; border-radius: 4px; color: var(--green); background: #dde7f5; }
 .welcome-modal { width: min(610px, calc(100% - 32px)); }
 .welcome-modal > p:last-of-type { font-size: 17px; }
+.submission-details { display: grid; gap: 12px; margin: 22px 0; padding: 16px; background: white; }
+.submission-details div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; }
+.submission-details dt { color: var(--muted); font-size: 13px; font-weight: 700; }
+.submission-details dd { margin: 0; overflow-wrap: anywhere; }
+.mailto-fallback { display: inline-flex; align-items: center; text-decoration: none; }
+.mailto-fallback[hidden] { display: none; }
+.success-export { display: block; margin-top: 16px; }
 
 @media (max-width: 900px) {
   .site-header { height: 72px; padding: 0 22px; }

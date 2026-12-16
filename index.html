@@ -143,12 +143,20 @@
       </label>
       <button class="button button-primary" type="submit">Request an application <span>→</span></button>
     </form>
-    <div class="form-success" role="status" hidden>
-      <p>Thank you! Our admissions team will contact you shortly.</p>
-      <a class="button button-primary mailto-fallback" href="#" hidden>Open email app to send your request</a>
-      <p class="email-help" hidden>Email could not be confirmed automatically. Your details are saved in this browser; use the button to send them from your email app.</p>
-      <button class="text-button success-export" type="button">Download saved submissions</button>
-    </div>
+  </dialog>
+
+  <dialog class="modal submission-modal" id="submission-modal" aria-labelledby="submission-title">
+    <button class="modal-close" type="button" aria-label="Close" data-close-modal>×</button>
+    <p class="eyebrow dark"><span></span> Admissions</p>
+    <h2 id="submission-title">Request saved</h2>
+    <p id="submission-message" role="status">Your details are saved in this browser. Sending your request by email...</p>
+    <dl class="submission-details">
+      <div><dt>Parent or guardian</dt><dd id="submission-name"></dd></div>
+      <div><dt>Email</dt><dd id="submission-email"></dd></div>
+      <div><dt>Year group</dt><dd id="submission-year"></dd></div>
+    </dl>
+    <a class="button button-primary mailto-fallback" href="#" hidden>Open email app to send your request</a>
+    <button class="text-button success-export" type="button">Download saved submissions</button>
   </dialog>
 
   <dialog class="modal welcome-modal" id="welcome-modal">

@@ -53,7 +53,6 @@ document.querySelectorAll(".modal").forEach(modal => {
 document.getElementById("admission-form").addEventListener("submit", event => {
   event.preventDefault();
   const form = event.currentTarget;
-  const submitButton = form.querySelector('button[type="submit"]');
   const formData = new FormData(form);
   const submission = {
     name: formData.get("name").trim(),
@@ -62,48 +61,65 @@ document.getElementById("admission-form").addEventListener("submit", event => {
     submittedAt: new Date().toISOString()
   };
 
-  const submissions = JSON.parse(localStorage.getItem("oakAdmissionSubmissions") || "[]");
-  submissions.push(submission);
-  localStorage.setItem("oakAdmissionSubmissions", JSON.stringify(submissions));
+  let submissions;
+  try {
+    submissions = JSON.parse(localStorage.getItem("oakAdmissionSubmissions") || "[]");
+    submissions.push(submission);
+    localStorage.setItem("oakAdmissionSubmissions", JSON.stringify(submissions));
+  } catch {
+    const status = document.getElementById("submission-message");
+    status.textContent = "This browser could not save your request. Please try again or email the school directly.";
+    admissionModal.close();
+    document.getElementById("submission-modal").showModal();
+    return;
+  }
 
   formData.append("_subject", "New Oak Grammar School admission request");
   formData.append("_template", "table");
   formData.append("_captcha", "false");
 
-  submitButton.disabled = true;
-  submitButton.textContent = "Sending...";
+  const submissionModal = document.getElementById("submission-modal");
+  const status = document.getElementById("submission-message");
+  const mailLink = submissionModal.querySelector(".mailto-fallback");
+  document.getElementById("submission-name").textContent = submission.name;
+  document.getElementById("submission-email").textContent = submission.email;
+  document.getElementById("submission-year").textContent = submission.year;
+  const emailBody = [
+    "Oak Grammar School admission request",
+    "",
+    `Parent or guardian: ${submission.name}`,
+    `Email: ${submission.email}`,
+    `Child's year group: ${submission.year}`,
+    `Submitted: ${submission.submittedAt}`
+  ].join("\n");
+  mailLink.href = `mailto:nkunim94@gmail.com?subject=${encodeURIComponent("Oak Grammar School admission request")}&body=${encodeURIComponent(emailBody)}`;
 
+  form.reset();
+  admissionModal.close();
+  submissionModal.showModal();
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
   fetch("https://formsubmit.co/ajax/nkunim94@gmail.com", {
     method: "POST",
     headers: { "Accept": "application/json" },
-    body: formData
+    body: formData,
+    signal: controller.signal
   }).then(async response => {
     if (!response.ok) throw new Error("Email service unavailable");
     const result = await response.json();
     if (result.success !== true && result.success !== "true") {
       throw new Error(result.message || "Email service did not accept the request");
     }
-    form.hidden = true;
-    form.nextElementSibling.hidden = false;
+    document.getElementById("submission-title").textContent = "Request sent";
+    status.textContent = "The email service accepted your request.";
+    mailLink.hidden = true;
   }).catch(() => {
-    submitButton.disabled = false;
-    submitButton.textContent = "Request an application →";
-    const status = form.nextElementSibling;
-    const mailLink = status.querySelector(".mailto-fallback");
-    status.querySelector("p").textContent =
-      "Your request has not been emailed. It was saved only in this browser.";
-    const emailBody = [
-      "Oak Grammar School admission request",
-      "",
-      `Parent or guardian: ${submission.name}`,
-      `Email: ${submission.email}`,
-      `Child's year group: ${submission.year}`,
-      `Submitted: ${submission.submittedAt}`
-    ].join("\n");
-    mailLink.href = `mailto:nkunim94@gmail.com?subject=${encodeURIComponent("Oak Grammar School admission request")}&body=${encodeURIComponent(emailBody)}`;
+    document.getElementById("submission-title").textContent = "Request saved";
+    status.textContent = "Email delivery could not be confirmed. Your request is saved only in this browser and has not reached the school.";
     mailLink.hidden = false;
-    status.querySelector(".email-help").hidden = false;
-    status.hidden = false;
+  }).finally(() => {
+    clearTimeout(timeoutId);
   });
 });
 
