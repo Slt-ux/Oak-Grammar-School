@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oak Admissions Submissions</title>
+  <style>
+    body { margin: 0; padding: 32px; color: #17243a; background: #f4f7fc; font-family: "Comic Sans MS", "Segoe UI", sans-serif; }
+    h1 { color: #7a1833; }
+    .toolbar { display: flex; gap: 12px; margin-bottom: 20px; }
+    button { border: 0; border-radius: 4px; padding: 12px 16px; color: white; background: #7a1833; font-weight: 700; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { padding: 12px; border: 1px solid #d7dfec; text-align: left; }
+    th { color: white; background: #1e5aa8; }
+    .empty { padding: 24px; border: 1px dashed #d7dfec; background: white; }
+  </style>
+</head>
+<body>
+  <h1>Admission submissions</h1>
+  <div class="toolbar">
+    <button id="export" type="button">Download CSV</button>
+    <button id="clear" type="button">Clear saved data</button>
+  </div>
+  <div id="content"></div>
+  <script>
+    const key = "oakAdmissionSubmissions";
+    const content = document.getElementById("content");
+
+    function getSubmissions() {
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function render() {
+      const submissions = getSubmissions();
+      if (!submissions.length) {
+        content.innerHTML = '<p class="empty">No admission submissions saved in this browser.</p>';
+        return;
+      }
+      content.innerHTML = `<table><thead><tr><th>Submitted</th><th>Parent or Guardian</th><th>Email</th><th>Year Group</th></tr></thead><tbody>${submissions.map(item =>
+        `<tr><td>${new Date(item.submittedAt).toLocaleString()}</td><td>${item.name}</td><td>${item.email}</td><td>${item.year}</td></tr>`
+      ).join("")}</tbody></table>`;
+    }
+
+    document.getElementById("export").addEventListener("click", () => {
+      const submissions = getSubmissions();
+      if (!submissions.length) return;
+      const escapeCsv = value => `"${String(value).replaceAll('"', '""')}"`;
+      const rows = [["Submitted At", "Parent or Guardian", "Email", "Year Group"], ...submissions.map(item =>
+        [item.submittedAt, item.name, item.email, item.year]
+      )];
+      const blob = new Blob([rows.map(row => row.map(escapeCsv).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "oak-admission-submissions.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("clear").addEventListener("click", () => {
+      if (confirm("Clear all locally saved admission submissions?")) {
+        localStorage.removeItem(key);
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

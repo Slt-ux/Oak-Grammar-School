@@ -53,6 +53,58 @@ document.querySelectorAll(".modal").forEach(modal => {
 document.getElementById("admission-form").addEventListener("submit", event => {
   event.preventDefault();
   const form = event.currentTarget;
-  form.hidden = true;
-  form.nextElementSibling.hidden = false;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const formData = new FormData(form);
+  const submission = {
+    name: formData.get("name").trim(),
+    email: formData.get("email").trim(),
+    year: formData.get("year"),
+    submittedAt: new Date().toISOString()
+  };
+
+  const submissions = JSON.parse(localStorage.getItem("oakAdmissionSubmissions") || "[]");
+  submissions.push(submission);
+  localStorage.setItem("oakAdmissionSubmissions", JSON.stringify(submissions));
+
+  formData.append("_subject", "New Oak Grammar School admission request");
+  formData.append("_template", "table");
+  formData.append("_captcha", "false");
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Sending...";
+
+  fetch("https://formsubmit.co/ajax/nkunim94@gmail.com", {
+    method: "POST",
+    headers: { "Accept": "application/json" },
+    body: formData
+  }).then(response => {
+    if (!response.ok) throw new Error("Email service unavailable");
+    form.hidden = true;
+    form.nextElementSibling.hidden = false;
+  }).catch(() => {
+    submitButton.disabled = false;
+    submitButton.textContent = "Request an application →";
+    form.nextElementSibling.hidden = false;
+    form.nextElementSibling.querySelector("p").textContent =
+      "Your details were saved. Email delivery could not be confirmed; please try again.";
+  });
+});
+
+document.querySelector(".success-export").addEventListener("click", () => {
+  const submissions = JSON.parse(localStorage.getItem("oakAdmissionSubmissions") || "[]");
+  if (!submissions.length) return;
+
+  const escapeCsv = value => `"${String(value).replaceAll('"', '""')}"`;
+  const rows = [
+    ["Submitted At", "Parent or Guardian", "Email", "Year Group"],
+    ...submissions.map(item => [item.submittedAt, item.name, item.email, item.year])
+  ];
+  const csv = rows.map(row => row.map(escapeCsv).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "oak-admission-submissions.csv";
+  link.click();
+  URL.revokeObjectURL(url);
 });
