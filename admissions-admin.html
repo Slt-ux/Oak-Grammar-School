@@ -33,12 +33,28 @@
     function render() {
       const submissions = getSubmissions();
       if (!submissions.length) {
-        content.innerHTML = '<p class="empty">No admission submissions saved in this browser.</p>';
+        content.innerHTML = '<p class="empty">No submissions are saved in this browser. Submissions are stored only in the browser where the form was submitted; they are not shared with the school automatically.</p>';
         return;
       }
-      content.innerHTML = `<table><thead><tr><th>Submitted</th><th>Parent or Guardian</th><th>Email</th><th>Year Group</th></tr></thead><tbody>${submissions.map(item =>
-        `<tr><td>${new Date(item.submittedAt).toLocaleString()}</td><td>${item.name}</td><td>${item.email}</td><td>${item.year}</td></tr>`
-      ).join("")}</tbody></table>`;
+      const table = document.createElement("table");
+      table.innerHTML = "<thead><tr><th>Submitted</th><th>Parent or Guardian</th><th>Email</th><th>Year Group</th></tr></thead>";
+      const tbody = document.createElement("tbody");
+      submissions.forEach(item => {
+        const row = document.createElement("tr");
+        [
+          new Date(item.submittedAt).toLocaleString(),
+          item.name,
+          item.email,
+          item.year
+        ].forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody);
+      content.replaceChildren(table);
     }
 
     document.getElementById("export").addEventListener("click", () => {

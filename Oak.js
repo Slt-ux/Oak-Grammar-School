@@ -77,16 +77,31 @@ document.getElementById("admission-form").addEventListener("submit", event => {
     method: "POST",
     headers: { "Accept": "application/json" },
     body: formData
-  }).then(response => {
+  }).then(async response => {
     if (!response.ok) throw new Error("Email service unavailable");
+    const result = await response.json();
+    if (result.success !== true && result.success !== "true") {
+      throw new Error(result.message || "Email service did not accept the request");
+    }
     form.hidden = true;
     form.nextElementSibling.hidden = false;
   }).catch(() => {
     submitButton.disabled = false;
     submitButton.textContent = "Request an application →";
-    form.nextElementSibling.hidden = false;
-    form.nextElementSibling.querySelector("p").textContent =
-      "Your details were saved. Email delivery could not be confirmed; please try again.";
+    const status = form.nextElementSibling;
+    const mailLink = status.querySelector(".mailto-fallback");
+    const emailBody = [
+      "Oak Grammar School admission request",
+      "",
+      `Parent or guardian: ${submission.name}`,
+      `Email: ${submission.email}`,
+      `Child's year group: ${submission.year}`,
+      `Submitted: ${submission.submittedAt}`
+    ].join("\n");
+    mailLink.href = `mailto:nkunim94@gmail.com?subject=${encodeURIComponent("Oak Grammar School admission request")}&body=${encodeURIComponent(emailBody)}`;
+    mailLink.hidden = false;
+    status.querySelector(".email-help").hidden = false;
+    status.hidden = false;
   });
 });
 
