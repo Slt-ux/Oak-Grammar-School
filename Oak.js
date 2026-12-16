@@ -90,6 +90,8 @@ document.getElementById("admission-form").addEventListener("submit", event => {
     submitButton.textContent = "Request an application →";
     const status = form.nextElementSibling;
     const mailLink = status.querySelector(".mailto-fallback");
+    status.querySelector("p").textContent =
+      "Your request has not been emailed. It was saved only in this browser.";
     const emailBody = [
       "Oak Grammar School admission request",
       "",
