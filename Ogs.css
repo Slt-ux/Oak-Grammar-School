@@ -15,7 +15,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--cream);
-  font-family: "Comic Sans MS", "Comic MS Sans", "Segoe UI", cursive, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 button, input, select { font: inherit; }
@@ -44,7 +44,7 @@ a { color: inherit; }
   border-radius: 50%;
   border: 2px solid var(--green);
 }
-.brand-name { font-family: "Comic Sans MS", "Comic MS Sans", cursive, sans-serif; font-size: 21px; color: var(--green); }
+.brand-name { font-family: "Segoe UI", Arial, sans-serif; font-size: 21px; color: var(--green); }
 .brand-name strong { font-weight: 700; }
 .topnav { display: flex; align-items: center; gap: 32px; }
 .topnav a {
@@ -105,7 +105,7 @@ a { color: inherit; }
 .hero h1 {
   max-width: 620px;
   margin: 0;
-  font-family: "Comic Sans MS", "Comic MS Sans", cursive, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   font-size: clamp(58px, 5.7vw, 88px);
   line-height: .96;
   letter-spacing: -.055em;
@@ -176,14 +176,14 @@ a { color: inherit; }
   line-height: 1.35;
   box-shadow: 0 16px 40px rgba(30,90,168,.12);
 }
-.floating-number { font-family: "Comic Sans MS", "Comic MS Sans", cursive, sans-serif; font-size: 28px; }
+.floating-number { font-family: "Segoe UI", Arial, sans-serif; font-size: 28px; }
 
 .about { max-width: 1380px; margin: 0 auto; padding: 100px 42px 120px; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 42px; }
 .section-heading h2, .admissions h2 {
   margin: 0;
   color: var(--green);
-  font-family: "Comic Sans MS", "Comic MS Sans", cursive, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   font-size: clamp(42px, 4vw, 60px);
   line-height: 1;
   letter-spacing: -.035em;
@@ -202,10 +202,10 @@ a { color: inherit; }
   border: 1px solid #b9c1b3;
   border-radius: 50%;
   color: var(--green);
-  font-family: "Comic Sans MS", "Comic MS Sans", cursive, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   font-size: 13px;
 }
-.feature-card h3 { margin: 0 0 12px; color: var(--green); font-family: "Comic Sans MS", "Comic MS Sans", cursive, sans-serif; font-size: 25px; }
+.feature-card h3 { margin: 0 0 12px; color: var(--green); font-family: "Segoe UI", Arial, sans-serif; font-size: 25px; }
 .feature-card p { max-width: 330px; margin: 0 0 24px; color: var(--muted); line-height: 1.65; }
 .feature-card a, .text-button { text-decoration: none; border: 0; background: none; color: var(--green); font-weight: 800; cursor: pointer; }
 .feature-card a span, .text-button span { margin-left: 8px; transition: margin .2s; }
@@ -218,7 +218,7 @@ a { color: inherit; }
   background: var(--green);
 }
 .news-line { display: flex; align-items: end; justify-content: space-between; }
-.news-line h2 { max-width: 800px; margin: 0; font-family: "Comic Sans MS", "Comic MS Sans", cursive, sans-serif; font-size: clamp(44px, 5vw, 68px); font-weight: 400; }
+.news-line h2 { max-width: 800px; margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: clamp(44px, 5vw, 68px); font-weight: 400; }
 .news-line h2 strong { color: var(--lime); font-weight: 400; }
 .text-button { color: white; border-bottom: 1px solid rgba(255,255,255,.5); padding: 10px 0; }
 
@@ -253,12 +253,14 @@ footer { padding: 60px max(42px, calc((100vw - 1296px) / 2)) 24px; color: #e5ecf
 }
 .modal::backdrop { background: rgba(18,42,82,.62); backdrop-filter: blur(6px); }
 .modal-close { position: absolute; right: 18px; top: 14px; border: 0; background: none; color: var(--green); font-size: 28px; cursor: pointer; }
-.modal h2 { margin: 0 0 10px; color: var(--green); font-family: "Comic Sans MS", "Comic MS Sans", cursive, sans-serif; font-size: 38px; }
+.modal h2 { margin: 0 0 10px; color: var(--green); font-family: "Segoe UI", Arial, sans-serif; font-size: 38px; }
 .modal > p:not(.eyebrow):not(.form-success) { color: var(--muted); line-height: 1.65; }
 .modal form { display: grid; gap: 14px; margin-top: 24px; }
 .modal label { display: grid; gap: 7px; color: var(--green); font-size: 13px; font-weight: 800; }
 .modal input, .modal select { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 3px; padding: 0 12px; background: white; color: var(--ink); }
 .modal form .button { margin-top: 8px; }
+.modal form .button:disabled { cursor: wait; opacity: .7; }
+.form-status { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .form-success { margin: 24px 0 0; padding: 16px; border-radius: 4px; color: var(--green); background: #dde7f5; }
 .welcome-modal { width: min(610px, calc(100% - 32px)); }
 .welcome-modal > p:last-of-type { font-size: 17px; }
@@ -266,8 +268,6 @@ footer { padding: 60px max(42px, calc((100vw - 1296px) / 2)) 24px; color: #e5ecf
 .submission-details div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; }
 .submission-details dt { color: var(--muted); font-size: 13px; font-weight: 700; }
 .submission-details dd { margin: 0; overflow-wrap: anywhere; }
-.mailto-fallback { display: inline-flex; align-items: center; text-decoration: none; }
-.mailto-fallback[hidden] { display: none; }
 .success-export { display: block; margin-top: 16px; }
 
 @media (max-width: 900px) {
