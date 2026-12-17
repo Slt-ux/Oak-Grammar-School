@@ -50,9 +50,11 @@ document.querySelectorAll(".modal").forEach(modal => {
   });
 });
 
-document.getElementById("admission-form").addEventListener("submit", event => {
+document.getElementById("admission-form").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const formStatus = form.querySelector(".form-status");
   const formData = new FormData(form);
   const submission = {
     name: formData.get("name").trim(),
@@ -60,67 +62,58 @@ document.getElementById("admission-form").addEventListener("submit", event => {
     year: formData.get("year"),
     submittedAt: new Date().toISOString()
   };
+  const payload = Object.fromEntries(formData.entries());
 
-  let submissions;
-  try {
-    submissions = JSON.parse(localStorage.getItem("oakAdmissionSubmissions") || "[]");
-    submissions.push(submission);
-    localStorage.setItem("oakAdmissionSubmissions", JSON.stringify(submissions));
-  } catch {
-    const status = document.getElementById("submission-message");
-    status.textContent = "This browser could not save your request. Please try again or email the school directly.";
-    admissionModal.close();
-    document.getElementById("submission-modal").showModal();
-    return;
-  }
-
-  formData.append("_subject", "New Oak Grammar School admission request");
-  formData.append("_template", "table");
-  formData.append("_captcha", "false");
-
+  submitButton.disabled = true;
+  submitButton.textContent = "Sending request...";
+  formStatus.textContent = "Sending your request directly to the school. Please wait.";
   const submissionModal = document.getElementById("submission-modal");
   const status = document.getElementById("submission-message");
-  const mailLink = submissionModal.querySelector(".mailto-fallback");
   document.getElementById("submission-name").textContent = submission.name;
   document.getElementById("submission-email").textContent = submission.email;
   document.getElementById("submission-year").textContent = submission.year;
-  const emailBody = [
-    "Oak Grammar School admission request",
-    "",
-    `Parent or guardian: ${submission.name}`,
-    `Email: ${submission.email}`,
-    `Child's year group: ${submission.year}`,
-    `Submitted: ${submission.submittedAt}`
-  ].join("\n");
-  mailLink.href = `mailto:nkunim94@gmail.com?subject=${encodeURIComponent("Oak Grammar School admission request")}&body=${encodeURIComponent(emailBody)}`;
-
-  form.reset();
-  admissionModal.close();
-  submissionModal.showModal();
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
-  fetch("https://formsubmit.co/ajax/nkunim94@gmail.com", {
-    method: "POST",
-    headers: { "Accept": "application/json" },
-    body: formData,
-    signal: controller.signal
-  }).then(async response => {
-    if (!response.ok) throw new Error("Email service unavailable");
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch("https://formsubmit.co/ajax/nkunim94@gmail.com", {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error("The email service is temporarily unavailable.");
     const result = await response.json();
     if (result.success !== true && result.success !== "true") {
-      throw new Error(result.message || "Email service did not accept the request");
+      throw new Error("The email service did not accept your request.");
     }
+
+    try {
+      const submissions = JSON.parse(localStorage.getItem("oakAdmissionSubmissions") || "[]");
+      submissions.push(submission);
+      localStorage.setItem("oakAdmissionSubmissions", JSON.stringify(submissions));
+    } catch (error) {
+      console.warn("The request was accepted, but its local backup could not be saved.", error);
+    }
+
+    form.reset();
+    formStatus.textContent = "";
     document.getElementById("submission-title").textContent = "Request sent";
-    status.textContent = "The email service accepted your request.";
-    mailLink.hidden = true;
-  }).catch(() => {
-    document.getElementById("submission-title").textContent = "Request saved";
-    status.textContent = "Email delivery could not be confirmed. Your request is saved only in this browser and has not reached the school.";
-    mailLink.hidden = false;
-  }).finally(() => {
+    status.textContent = "The email service accepted your admission request.";
+    admissionModal.close();
+    submissionModal.showModal();
+  } catch (error) {
+    formStatus.textContent = controller.signal.aborted
+      ? "The request timed out before we could confirm delivery. Your details are still here; please try again."
+      : `${error.message} Your details are still here; please try again.`;
+  } finally {
     clearTimeout(timeoutId);
-  });
+    submitButton.disabled = false;
+    submitButton.innerHTML = 'Request an application <span>→</span>';
+  }
 });
 
 document.querySelector(".success-export").addEventListener("click", () => {
