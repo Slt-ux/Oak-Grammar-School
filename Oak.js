@@ -103,12 +103,31 @@ document.getElementById("admission-form").addEventListener("submit", async event
     formStatus.textContent = "";
     document.getElementById("submission-title").textContent = "Request sent";
     status.textContent = "The email service accepted your admission request.";
+    submissionModal.querySelector(".mailto-fallback").hidden = true;
     admissionModal.close();
     submissionModal.showModal();
   } catch (error) {
-    formStatus.textContent = controller.signal.aborted
-      ? "The request timed out before we could confirm delivery. Your details are still here; please try again."
-      : `${error.message} Your details are still here; please try again.`;
+    const emailBody = [
+      "Oak Grammar School admission request",
+      "",
+      `Parent or guardian: ${submission.name}`,
+      `Email: ${submission.email}`,
+      `Child's year group: ${submission.year}`,
+      `Submitted: ${submission.submittedAt}`
+    ].join("\n");
+    const mailto = `mailto:nkunim94@gmail.com?subject=${encodeURIComponent("Oak Grammar School admission request")}&body=${encodeURIComponent(emailBody)}`;
+    const fallback = submissionModal.querySelector(".mailto-fallback");
+    fallback.href = mailto;
+    fallback.hidden = false;
+    document.getElementById("submission-title").textContent = "Request needs email confirmation";
+    status.textContent = controller.signal.aborted
+      ? "The email service timed out. Open the email app and send the prepared request; email delivery cannot be confirmed automatically."
+      : `${error.message} Open the email app and send the prepared request; email delivery cannot be confirmed automatically.`;
+    admissionModal.close();
+    submissionModal.showModal();
+    window.setTimeout(() => {
+      window.location.href = mailto;
+    }, 250);
   } finally {
     clearTimeout(timeoutId);
     submitButton.disabled = false;
