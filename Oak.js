@@ -62,7 +62,6 @@ document.getElementById("admission-form").addEventListener("submit", async event
     year: formData.get("year"),
     submittedAt: new Date().toISOString()
   };
-  const payload = Object.fromEntries(formData.entries());
 
   submitButton.disabled = true;
   submitButton.textContent = "Sending request...";
@@ -73,65 +72,51 @@ document.getElementById("admission-form").addEventListener("submit", async event
   document.getElementById("submission-email").textContent = submission.email;
   document.getElementById("submission-year").textContent = submission.year;
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
-  try {
-    const response = await fetch("https://formsubmit.co/ajax/nkunim94@gmail.com", {
-      method: "POST",
-      headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    });
-    if (!response.ok) throw new Error("The email service is temporarily unavailable.");
-    const result = await response.json();
-    if (result.success !== true && result.success !== "true") {
-      throw new Error("The email service did not accept your request.");
+  let sent = false;
+  for (let attempt = 1; attempt <= 3 && !sent; attempt++) {
+    formStatus.textContent = attempt === 1
+      ? "Sending your request directly to the school. Please wait."
+      : `Retrying FormSubmit (${attempt} of 3)...`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/nkunim94@gmail.com", {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: formData,
+        signal: controller.signal
+      });
+      const result = await response.json();
+      if (!response.ok || (result.success !== true && result.success !== "true")) {
+        throw new Error(result.message || "FormSubmit did not accept the request.");
+      }
+      sent = true;
+    } catch (error) {
+      if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+    } finally {
+      clearTimeout(timeoutId);
     }
+  }
 
+  submitButton.disabled = false;
+  submitButton.innerHTML = 'Request an application <span>→</span>';
+
+  if (sent) {
     try {
       const submissions = JSON.parse(localStorage.getItem("oakAdmissionSubmissions") || "[]");
       submissions.push(submission);
       localStorage.setItem("oakAdmissionSubmissions", JSON.stringify(submissions));
     } catch (error) {
-      console.warn("The request was accepted, but its local backup could not be saved.", error);
+      console.warn("The request was sent, but its local backup could not be saved.", error);
     }
-
     form.reset();
     formStatus.textContent = "";
     document.getElementById("submission-title").textContent = "Request sent";
-    status.textContent = "The email service accepted your admission request.";
-    submissionModal.querySelector(".mailto-fallback").hidden = true;
+    status.textContent = "FormSubmit accepted your admission request.";
     admissionModal.close();
     submissionModal.showModal();
-  } catch (error) {
-    const emailBody = [
-      "Oak Grammar School admission request",
-      "",
-      `Parent or guardian: ${submission.name}`,
-      `Email: ${submission.email}`,
-      `Child's year group: ${submission.year}`,
-      `Submitted: ${submission.submittedAt}`
-    ].join("\n");
-    const mailto = `mailto:nkunim94@gmail.com?subject=${encodeURIComponent("Oak Grammar School admission request")}&body=${encodeURIComponent(emailBody)}`;
-    const fallback = submissionModal.querySelector(".mailto-fallback");
-    fallback.href = mailto;
-    fallback.hidden = false;
-    document.getElementById("submission-title").textContent = "Request needs email confirmation";
-    status.textContent = controller.signal.aborted
-      ? "The email service timed out. Open the email app and send the prepared request; email delivery cannot be confirmed automatically."
-      : `${error.message} Open the email app and send the prepared request; email delivery cannot be confirmed automatically.`;
-    admissionModal.close();
-    submissionModal.showModal();
-    window.setTimeout(() => {
-      window.location.href = mailto;
-    }, 250);
-  } finally {
-    clearTimeout(timeoutId);
-    submitButton.disabled = false;
-    submitButton.innerHTML = 'Request an application <span>→</span>';
+  } else {
+    formStatus.textContent = "FormSubmit could not confirm delivery after 3 attempts. Please keep this page open and try again; if you use this form repeatedly, verify that FormSubmit has activated nkunim94@gmail.com.";
   }
 });
 
