@@ -11,6 +11,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+body, main { overflow-x: hidden; }
 body {
   margin: 0;
   color: var(--ink);
@@ -21,6 +22,10 @@ body {
 button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
+:focus-visible {
+  outline: 3px solid #62a0e9;
+  outline-offset: 3px;
+}
 
 .site-header {
   position: sticky;
@@ -122,11 +127,16 @@ a { color: inherit; }
 }
 .hero-actions { display: flex; gap: 12px; align-items: center; }
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 52px;
   border: 0;
   border-radius: 3px;
   padding: 0 20px;
   cursor: pointer;
+  text-decoration: none;
+  line-height: 1.2;
   font-weight: 800;
   transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
 }
@@ -273,6 +283,7 @@ a { color: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 32px;
 }
 
 footer { padding: 60px max(42px, calc((100vw - 1296px) / 2)) 24px; color: #e5ecf7; background: #122a52; }
