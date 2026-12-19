@@ -4,34 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#7a1833">
-  <meta name="description" content="Oak Grammar School in Amasaman, Ghana offers admissions, academic excellence, pastoral care and enriching experiences for nursery, primary and JHS pupils.">
+  <meta name="description" content="Discover Oak Grammar School in Kasoa, Ghana: a welcoming community focused on academic excellence, pastoral care and enriching experiences.">
   <link rel="canonical" href="https://slt-ux.github.io/Oak-Grammar-School/">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-  <title>Oak Grammar School | Amasaman, Ghana</title>
-  <meta property="og:title" content="Oak Grammar School | Amasaman, Ghana">
-  <meta property="og:description" content="Discover admissions, academic excellence, pastoral care and enriching experiences at Oak Grammar School in Amasaman, Ghana.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://slt-ux.github.io/Oak-Grammar-School/">
-  <meta property="og:site_name" content="Oak Grammar School">
-  <meta name="twitter:card" content="summary">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "School",
-    "name": "Oak Grammar School",
-    "description": "Oak Grammar School is a Doblo, Ghana school offering academic, pastoral and enriching experiences.",
-    "url": "https://slt-ux.github.io/Oak-Grammar-School/",
-    "telephone": "+233243222695",
-    "email": "nkunim94@gmail.com",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "123 Louisia Street",
-      "addressLocality": "Doblo",
-      "addressRegion": "Greater Accra",
-      "addressCountry": "GH"
-    }
-  }
-  </script>
+  <title>Oak Grammar School</title>
   <link rel="stylesheet" href="Ogs.css">
 </head>
 <body>
@@ -47,6 +23,7 @@
       <a class="active" href="#home">Home</a>
       <a href="#about">About</a>
       <a href="#news">News</a>
+      <a href="#pictures">Pictures</a>
       <a href="#contact">Contact</a>
       <a class="nav-cta" href="#admissions">Admissions</a>
     </nav>
@@ -111,6 +88,34 @@
       </div>
     </section>
 
+    <section class="pictures" id="pictures">
+      <div class="pictures-heading">
+        <div>
+          <p class="eyebrow dark"><span></span> School life</p>
+          <h2>Pictures from Oak.</h2>
+        </div>
+        <div class="picture-actions">
+          <input id="picture-input" type="file" accept="image/*" multiple hidden>
+          <button class="button button-primary" type="button" data-choose-pictures>Add pictures <span>→</span></button>
+          <p>Select photos to preview them here.</p>
+        </div>
+      </div>
+      <div class="picture-grid" aria-live="polite">
+        <figure class="picture-slot">
+          <img src="oak-picture-1.png" alt="Oak Grammar School pupil in cultural attire">
+        </figure>
+        <figure class="picture-slot">
+          <img src="oak-picture-2.png" alt="Oak Grammar School pupil celebrating in cultural attire">
+        </figure>
+        <figure class="picture-slot">
+          <img src="oak-picture-3.png" alt="Oak Grammar School pupil at the school event">
+        </figure>
+        <figure class="picture-slot">
+          <img src="oak-picture-4.jpg" alt="Oak Grammar School pupil posing at the school event">
+        </figure>
+      </div>
+    </section>
+
     <section class="admissions" id="admissions">
       <div>
         <p class="eyebrow dark"><span></span> Admissions</p>
@@ -135,7 +140,7 @@
       </div>
       <div>
         <h3>Get in touch</h3>
-        <a href="mailto:nkunim94@gmail.com">info@oakgrammar.edu.gh</a>
+        <a href="oakgrammar@gmail.com">info@oakgrammar.edu.gh</a>
         <a href="tel:+233243222695">+233 243 222 695</a>
       </div>
     </div>
@@ -150,11 +155,7 @@
     <p class="eyebrow dark"><span></span> Admissions</p>
     <h2>Start your application</h2>
     <p>Tell us a little about your child and our admissions team will be in touch.</p>
-    <form id="admission-form" action="https://formsubmit.co/nkunim94@gmail.com" method="POST">
-      <input type="hidden" name="_subject" value="New Oak Grammar School admission request">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+    <form id="admission-form">
       <label>Parent or guardian name<input type="text" name="name" required placeholder="Your full name"></label>
       <label>Email address<input type="email" name="email" required placeholder="you@example.com"></label>
       <label>Child's year group
@@ -173,20 +174,20 @@
         </select>
       </label>
       <button class="button button-primary" type="submit">Request an application <span>→</span></button>
-      <p class="form-status" role="status" aria-live="polite"></p>
     </form>
   </dialog>
 
   <dialog class="modal submission-modal" id="submission-modal" aria-labelledby="submission-title">
     <button class="modal-close" type="button" aria-label="Close" data-close-modal>×</button>
     <p class="eyebrow dark"><span></span> Admissions</p>
-    <h2 id="submission-title">Request sent</h2>
-    <p id="submission-message" role="status">The email service accepted your admission request.</p>
+    <h2 id="submission-title">Request saved</h2>
+    <p id="submission-message" role="status">Your details are saved in this browser. Sending your request by email...</p>
     <dl class="submission-details">
       <div><dt>Parent or guardian</dt><dd id="submission-name"></dd></div>
       <div><dt>Email</dt><dd id="submission-email"></dd></div>
       <div><dt>Year group</dt><dd id="submission-year"></dd></div>
     </dl>
+    <a class="button button-primary mailto-fallback" href="#" hidden>Open email app to send your request</a>
     <button class="text-button success-export" type="button">Download saved submissions</button>
   </dialog>
 
@@ -197,6 +198,6 @@
     <p>We believe every child deserves a place where they feel known, inspired and empowered. At Oak, we pair academic ambition with kindness, purpose and joy—preparing pupils not only for examinations, but for life.</p>
   </dialog>
 
-  <script src="Oak.js?v=202612171045"></script>
+  <script src="Oak.js"></script>
 </body>
 </html>
