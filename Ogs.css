@@ -31,34 +31,35 @@ a { color: inherit; }
   position: sticky;
   top: 0;
   z-index: 20;
-  height: 82px;
+  height: 92px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   max-width: 1380px;
   margin: 0 auto;
-  padding: 0 42px;
+  padding: 0 32px;
   background: rgba(245, 242, 234, .94);
   backdrop-filter: blur(14px);
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; text-decoration: none; }
 .brand-mark {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   object-fit: cover;
   border-radius: 50%;
   border: 2px solid var(--green);
 }
-.brand-name { font-family: Arial, Helvetica, sans-serif; font-size: 21px; color: var(--green); }
+.brand-name { font-family: Arial, Helvetica, sans-serif; font-size: 20px; color: var(--green); white-space: nowrap; }
 .brand-name strong { font-weight: 700; }
-.topnav { display: flex; align-items: center; gap: 32px; }
+.topnav { display: flex; align-items: center; gap: 22px; margin-left: 28px; }
 .topnav a {
   position: relative;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: #445047;
   transition: color .2s ease;
+  white-space: nowrap;
 }
 .topnav a:not(.nav-cta):after {
   content: "";
@@ -75,8 +76,8 @@ a { color: inherit; }
 .topnav .nav-cta {
   color: white;
   background: var(--green);
-  padding: 13px 18px;
-  border-radius: 4px;
+  padding: 12px 16px;
+  border-radius: 5px;
 }
 .topnav .nav-cta:hover { background: var(--green-2); }
 .menu-toggle { display: none; border: 0; background: none; padding: 8px; }
